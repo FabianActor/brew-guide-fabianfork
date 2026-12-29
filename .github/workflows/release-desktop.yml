@@ -1,4 +1,4 @@
-name: Release Desktop Apps
+name: Release Windows App
 
 on:
   push:
@@ -30,35 +30,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macOS - Apple Silicon (M1+). macos-latest is arm64-only;
-          # Intel cross-builds need the dedicated x86_64 runner image.
-          - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
-            rust_target: 'aarch64-apple-darwin'
-            os_name: 'macos'
-            arch: 'arm64'
-            bundles: 'dmg'
-          # macOS - Intel
-          - platform: macos-15-intel
-            args: '--target x86_64-apple-darwin'
-            rust_target: 'x86_64-apple-darwin'
-            os_name: 'macos'
-            arch: 'x64'
-            bundles: 'dmg'
           # Windows x64
           - platform: windows-latest
             args: ''
-            rust_target: ''
             os_name: 'windows'
             arch: 'x64'
             bundles: 'nsis'
-          # Linux x64
-          - platform: ubuntu-22.04
-            args: ''
-            rust_target: ''
-            os_name: 'linux'
-            arch: 'x64'
-            bundles: 'appimage'
 
     runs-on: ${{ matrix.platform }}
 
@@ -89,19 +66,11 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ startsWith(matrix.platform, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: './src-tauri -> target'
-
-      - name: Install dependencies (Ubuntu only)
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
@@ -126,19 +95,6 @@ jobs:
           args: ${{ matrix.args }} --bundles ${{ matrix.bundles }} -- --locked
 
       # Rename and upload artifacts with standardized names
-      - name: Rename and upload macOS artifacts
-        if: success() && startsWith(matrix.platform, 'macos')
-        shell: bash
-        run: |
-          VERSION="${{ steps.app_version.outputs.version }}"
-          mkdir -p renamed-artifacts
-
-          # Find and rename DMG
-          DMG_FILE=$(find src-tauri/target/${{ matrix.rust_target }}/release/bundle/dmg -name "*.dmg" 2>/dev/null | head -1)
-          if [ -n "$DMG_FILE" ]; then
-            cp "$DMG_FILE" "renamed-artifacts/${{ env.APP_NAME }}_${VERSION}_${{ matrix.os_name }}_${{ matrix.arch }}.dmg"
-          fi
-
       - name: Rename and upload Windows artifacts
         if: success() && matrix.platform == 'windows-latest'
         shell: bash
@@ -152,19 +108,6 @@ jobs:
             cp "$EXE_FILE" "renamed-artifacts/${{ env.APP_NAME }}_${VERSION}_${{ matrix.os_name }}_${{ matrix.arch }}.exe"
           fi
 
-      - name: Rename and upload Linux artifacts
-        if: success() && matrix.platform == 'ubuntu-22.04'
-        shell: bash
-        run: |
-          VERSION="${{ steps.app_version.outputs.version }}"
-          mkdir -p renamed-artifacts
-
-          # Find and rename AppImage
-          APPIMAGE_FILE=$(find src-tauri/target/release/bundle/appimage -name "*.AppImage" 2>/dev/null | head -1)
-          if [ -n "$APPIMAGE_FILE" ]; then
-            cp "$APPIMAGE_FILE" "renamed-artifacts/${{ env.APP_NAME }}_${VERSION}_${{ matrix.os_name }}_${{ matrix.arch }}.AppImage"
-          fi
-
       - name: Upload installers to draft release
         if: github.ref_type == 'tag' || github.event.inputs.create_release == 'true'
         shell: bash
@@ -175,9 +118,10 @@ jobs:
           RELEASE_NOTES: |
             ### 安装说明
 
-            - macOS：Apple 芯片选 arm64 DMG，Intel 芯片选 x64 DMG
-            - Windows：EXE；Linux：AppImage
-            - Android：APK 覆盖安装；iOS / iPadOS：IPA 自行签名安装
+            - Windows x64：运行 EXE 安装包（未做 Authenticode 签名，可能出现 SmartScreen 提示）
+            - Android：APK 使用 fork 发布密钥签名，可覆盖安装；由维护者在本地构建后上传到同一 Release
+
+            发布范围仅包含 Windows x64 与 Android；不提供 macOS、Linux、iOS / iPadOS 或 Web / PWA 安装包。
         run: |
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             PRERELEASE=()

@@ -77,7 +77,15 @@ pnpm install
 pnpm dev
 ```
 
-运行生产构建可使用 `pnpm build`，静态产物输出到 `out/`。本 fork 没有独立的安装包发布渠道；移动端和桌面端的 Capacitor / Tauri 命令仍保留在 `package.json` 中，相关原生工具链要求沿用上游工程的说明。
+运行生产构建可使用 `pnpm build`，静态产物输出到 `out/`。移动端和桌面端的 Capacitor / Tauri 命令仍保留在 `package.json` 中，相关原生工具链要求沿用上游工程的说明。
+
+## 发布范围
+
+本 fork 的安装包只发布 Windows x64 与 Android，版本见 [GitHub Releases](https://github.com/FabianActor/brew-guide-fabianfork/releases)。
+
+- **Windows x64**：推送 `v*` 标签后，由 [release-desktop.yml](.github/workflows/release-desktop.yml) 在 GitHub Actions 的 Windows runner 上构建 NSIS 安装包。安装包不做 Authenticode 签名，可能出现 SmartScreen 提示。
+- **Android**：使用维护者本地保存的发布密钥构建并签名的通用 APK；签名密码和密钥不进入仓库。已安装同签名旧版的设备可以直接覆盖安装。
+- 不提供 macOS、Linux、iOS / iPadOS 或 Web / PWA 安装包。GitHub Actions 不再构建桌面端其他平台。
 
 ## 许可证与版权
 
