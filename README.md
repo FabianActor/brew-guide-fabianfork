@@ -14,7 +14,7 @@
 
 > **维护说明**
 >
-> 上游 [chuthree/brew-guide](https://github.com/chuthree/brew-guide) 已归档并停止常规更新，仅提供必要的安全维护。本仓库是 [FabianActor](https://github.com/FabianActor) 的个人自用分支，按自己的冲煮习惯做增量修改，**不是上游官方版本**，不承诺持续维护或技术支持。
+> 上游 [chuthree/brew-guide](https://github.com/chuthree/brew-guide) 已归档，仅保留必要的维护更新。本仓库是 [FabianActor](https://github.com/FabianActor) 的个人自用分支，按自己的冲煮习惯做增量修改，**不是上游官方版本**，不承诺持续维护或技术支持。
 >
 > 适用于此 fork 的 cli 在 brew-cli 仓库中以独立分支存在 [brew-cli-for-bgf](https://github.com/FabianActor/brew-cli/tree/brew-cli-for-bgf)
 >
@@ -53,12 +53,12 @@
 
 ## 与上游的关系
 
-| 项目               | 说明                                                                                                                                                                                                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 上游项目           | [chuthree/brew-guide](https://github.com/chuthree/brew-guide)（已归档）                                                                                                                                                                                        |
-| 上游基线           | 上游 `main` 的 [`1b955627`](https://github.com/chuthree/brew-guide/commit/1b955627a493d542aa441c5c7dc4c8753227041f)（2026-12-23）。它晚于上游最后一个正式标签 [`v1.7.6`](https://github.com/chuthree/brew-guide/releases/tag/v1.7.6)（`d916e8fa`，2026-12-04） |
-| 本 fork 的特色改动 | [`696e5d3a`](https://github.com/FabianActor/brew-guide-fabian/commit/696e5d3acd334e1cf0a2540db034697704d4656a)：添加冲煮速记与咖啡豆萃取建议（2026-12-25）                                                                                                     |
-| 版本号             | `1.7.6-fabianfork.1`                                                                                                                                                                                                                                           |
+| 项目               | 说明                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 上游项目           | [chuthree/brew-guide](https://github.com/chuthree/brew-guide)（已归档）                                                                                                                     |
+| 上游基线           | 基于 [`955c416`](https://github.com/chuthree/brew-guide/commit/955c41668fa8a7673c7542541f50764d5f09884e)（2026-12-29），即上游 `v1.7.6` 之后的 `main`；保留上游原有实现，仅合并其修复与优化 |
+| 本 fork 的特色改动 | [`2f78e477`](https://github.com/FabianActor/brew-guide-fabianfork/commit/2f78e477)：添加冲煮速记与咖啡豆萃取建议（2026-12-25）                                                              |
+| 版本号             | `1.7.6-fabianfork.2`                                                                                                                                                                        |
 
 版本号规则：
 

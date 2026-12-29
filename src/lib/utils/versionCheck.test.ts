@@ -68,7 +68,7 @@ describe('fork revisions', () => {
   ])(
     'compares %s with the upstream baseline: %s',
     async (version, hasUpdate) => {
-      appConfig.APP_VERSION = '1.7.6-fabianfork.1';
+      appConfig.APP_VERSION = '1.7.6-fabianfork.2';
       vi.stubGlobal(
         'fetch',
         vi.fn().mockResolvedValue({
@@ -78,7 +78,7 @@ describe('fork revisions', () => {
       );
 
       await expect(checkForUpdates()).resolves.toMatchObject({
-        currentVersion: '1.7.6-fabianfork.1',
+        currentVersion: '1.7.6-fabianfork.2',
         latestVersion: version,
         hasUpdate,
       });
